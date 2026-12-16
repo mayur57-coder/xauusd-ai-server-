@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAUUSD AI Trading Dashboard</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d14;color:#e8edf5;font-family:Arial,sans-serif}
+header{padding:18px;background:#111925;border-bottom:1px solid #263449}
+h2{margin:0;color:#fff;font-size:21px}
+.sub{color:#8998ad;font-size:12px;margin-top:6px}
+main{padding:14px;max-width:1100px;margin:auto}
+.panel{background:#111925;border:1px solid #263449;border-radius:12px;padding:15px;margin-bottom:13px}
+.price{font-size:32px;font-weight:bold;color:#fff;margin:9px 0}
+.green{color:#20d69a}.red{color:#ff6375}.muted{color:#8998ad}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#192435;padding:12px;border-radius:9px;min-width:0}
+.stat small{display:block;color:#91a0b5;margin-bottom:8px}
+.stat b{font-size:16px;overflow-wrap:anywhere}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{background:#1c293b;border:1px solid #34445c;color:white;border-radius:8px;padding:10px 15px;font-weight:bold}
+button.active{background:#2468d7;border-color:#438aff}
+#chart{height:370px;width:100%}
+.signal{font-size:23px;font-weight:bold;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{background:#192435;padding:12px;border-radius:8px}
+.item small{display:block;color:#91a0b5;margin-bottom:6px}
+.item b{font-size:15px}
+h3{margin:0 0 13px;font-size:16px}
+#status{font-size:12px;color:#91a0b5}
+.note{font-size:12px;line-height:1.6;color:#91a0b5}
+@media(max-width:500px){
+.stats{grid-template-columns:repeat(2,1fr)}
+#chart{height:310px}
+.price{font-size:27px}
+main{padding:9px}
+}
+</style>
+</head>
+<body>
+<header>
+<h2>◈ XAUUSD AI TRADING</h2>
+<div class="sub">GOLD MARKET • LIVE DATA DASHBOARD</div>
+</header>
+
+<main>
+<section class="panel">
+<div class="muted">XAUUSD LIVE PRICE</div>
+<div class="price" id="price">Loading...</div>
+<div id="marketStatus" class="sub">Connecting to market data...</div>
+<div class="stats" style="margin-top:16px">
+<div class="stat"><small>BID</small><b id="bid">--</b></div>
+<div class="stat"><small>ASK</small><b id="ask">--</b></div>
+<div class="stat"><small>SPREAD</small><b id="spread">--</b></div>
+<div class="stat"><small>DAY HIGH</small><b id="high">--</b></div>
+<div class="stat"><small>DAY LOW</small><b id="low">--</b></div>
+<div class="stat"><small>TIMEFRAME</small><b id="tfLabel">5M</b></div>
+</div>
+</section>
+
+<section class="panel">
+<h3>GOLD PRICE CHART</h3>
+<div class="buttons">
+<button data-tf="1m">1M</button>
+<button data-tf="5m" class="active">5M</button>
+<button data-tf="15m">15M</button>
+<button data-tf="1h">1H</button>
+<button id="refresh">↻ Refresh</button>
+</div>
+<div id="chart"></div>
+<div id="chartStatus" class="sub">Loading candles...</div>
+</section>
+
+<section class="panel">
+<h3>MARKET ANALYSIS</h3>
+<div class="muted">Technical trend snapshot</div>
+<div class="signal" id="signal">ANALYZING...</div>
+<div class="grid">
+<div class="item"><small>MARKET TREND</small><b id="trend">--</b></div>
+<div class="item"><small>EMA 9 / EMA 21</small><b id="ema">--</b></div>
+<div class="item"><small>RSI (14)</small><b id="rsi">--</b></div>
+<div class="item"><small>SUPPORT</small><b id="support">--</b></div>
+<div class="item"><small>RESISTANCE</small><b id="resistance">--</b></div>
+<div class="item"><small>LAST CANDLE</small><b id="candle">--</b></div>
+</div>
+<p class="note" id="reason">Waiting for candle data...</p>
+</section>
+
+<section class="panel">
+<h3>TRADING DECISION</h3>
+<div class="signal" id="decision">WAIT</div>
+<p class="note" id="decisionReason">Waiting for market confirmation.</p>
+<p class="note">This is an automated technical indicator, not a guaranteed AI prediction or financial advice. Confirm entries, stop loss and news conditions on your broker's platform.</p>
+</section>
+
+<div class="panel">
+<div id="status">Connecting...</div>
+<p class="note">Data source: Configured market API. Prices may differ from your broker's XAUUSD feed.</p>
+</div>
+</main>
+
+<script>
+const API = location.origin;
+let timeframe = "5m";
+let candles = [];
+let chart, candleSeries;
+let busy = false;
+
+const $ = id => document.getElementById(id);
+const num = v => Number(v);
+const fmt = v => Number.isFinite(num(v)) ? num(v).toFixed(2) : "--";
+
+function findArray(obj, depth=0) {
+  if(depth>5 || obj==null) return null;
+  if(Array.isArray(obj)) {
+    if(obj.length && (Array.isArray(obj[0]) || typeof obj[0]==="object")) return obj;
+    return null;
+  }
+  if(typeof obj==="object") {
+    for(const key of ["candles","data","result","prices","history","ohlc"]) {
+      if(obj[key]) {
+        const found=findArray(obj[key],depth+1);
+        if(found) return found;
+      }
+    }
+    for(const value of Object.values(obj)) {
+      const found=findArray(value,depth+1);
+      if(found) return found;
+    }
+  }
+  return null;
+}
+
+function candleTime(v) {
+  if(typeof v==="string" && isNaN(Number(v))) {
+    const d=Date.parse(v);
+    return Math.floor(d/1000);
+  }
+  let t=Number(v);
+  if(t>1e12)t=Math.floor(t/1000);
+  return Math.floor(t);
+}
+
+function normalizeCandles(raw) {
+  const arr=findArray(raw);
+  if(!arr) throw Error("Candle format not recognized");
+  const result=[];
+  for(const x of arr) {
+    let c;
+    if(Array.isArray(x)) {
+      c={time:x[0],open:x[1],high:x[2],low:x[3],close:x[4]};
+    } else {
+      c={
+        time:x.time??x.timestamp??x.date??x.t,
+        open:x.open??x.o,
+        high:x.high??x.h,
+        low:x.low??x.l,
+        close:x.close??x.c
+      };
+    }
+    const item={
+      time:candleTime(c.time),
+      open:num(c.open),high:num(c.high),
+      low:num(c.low),close:num(c.close)
+    };
+    if(item.time>0 && [item.open,item.high,item.low,item.close].every(Number.isFinite))
+      result.push(item);
+  }
+  const unique=new Map();
+  result.forEach(c=>unique.set(c.time,c));
+  return [...unique.values()].sort((a,b)=>a.time-b.time);
+}
+
+function deepFind(obj,keys,depth=0) {
+  if(!obj || typeof obj!=="object" || depth>5)return undefined;
+  for(const k of keys) {
+    if(obj[k]!==undefined && obj[k]!==null && !isNaN(Number(obj[k])))
+      return Number(obj[k]);
+  }
+  for(const v of Object.values(obj)) {
+    if(v && typeof v==="object") {
+      const found=deepFind(v,keys,depth+1);
+      if(found!==undefined)return found;
+    }
+  }
+  return undefined;
+}
+
+async function getJSON(path) {
+  const r=await fetch(API+path,{cache:"no-store"});
+  if(!r.ok)throw Error("API error "+r.status);
+  return r.json();
+}
+
+function initChart() {
+  if(!window.LightweightCharts) {
+    $("chartStatus").textContent="Chart library could not load. Check internet connection.";
+    return;
+  }
+  chart=LightweightCharts.createChart($("chart"),{
+    width:$("chart").clientWidth,
+    height:$("chart").clientHeight,
+    layout:{background:{color:"#111925"},textColor:"#aab8ca"},
+    grid:{vertLines:{color:"#202d40"},horzLines:{color:"#202d40"}},
+    rightPriceScale:{borderColor:"#34445c"},
+    timeScale:{borderColor:"#34445c",timeVisible:true,secondsVisible:false},
+    crosshair:{mode:1}
+  });
+  candleSeries=chart.addCandlestickSeries({
+    upColor:"#19c995",
+    downColor:"#ff596e",
+    borderUpColor:"#19c995",
+    borderDownColor:"#ff596e",
+    wickUpColor:"#19c995",
+    wickDownColor:"#ff596e"
+  });
+  new ResizeObserver(()=>chart.applyOptions({
+    width:$("chart").clientWidth,
+    height:$("chart").clientHeight
+  })).observe($("chart"));
+}
+
+async function loadPrice() {
+  try {
+    const d=await getJSON("/api/price");
+    const bid=deepFind(d,["bid","Bid"]);
+    const ask=deepFind(d,["ask","Ask"]);
+    const price=deepFind(d,["mid","price","last","close","rate"]);
+    const spread=ask!==undefined && bid!==undefined ? ask-bid : undefined;
+    $("price").textContent=fmt(price??(bid!==undefined&&ask!==undefined?(bid+ask)/2:undefined));
+    $("bid").textContent=fmt(bid);
+    $("ask").textContent=fmt(ask);
+    $("spread").textContent=fmt(spread??deepFind(d,["spread"]));
+    $("high").textContent=fmt(deepFind(d,["high","dayHigh"]));
+    $("low").textContent=fmt(deepFind(d,["low","dayLow"]));
+    $("marketStatus").textContent="Market data received • "+new Date().toLocaleTimeString();
+  } catch(e) {
+    $("marketStatus").textContent="Price error: "+e.message;
+  }
+}
+
+function ema(values,period) {
+  if(values.length<period)return null;
+  const k=2/(period+1);
+  let result=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+  for(let i=period;i<values.length;i++)result=values[i]*k+result*(1-k);
+  return result;
+}
+
+function calculateRSI(values,period=14) {
+  if(values.length<=period)return null;
+  let gain=0,loss=0;
+  for(let i=1;i<=period;i++) {
+    const d=values[i]-values[i-1];
+    if(d>0)gain+=d;else loss-=d;
+  }
+  let avgG=gain/period,avgL=loss/period;
+  for(let i=period+1;i<values.length;i++) {
+    const d=values[i]-values[i-1];
+    avgG=(avgG*(period-1)+Math.max(d,0))/period;
+    avgL=(avgL*(period-1)+Math.max(-d,0))/period;
+  }
+  if(avgL===0)return 100;
+  return 100-(100/(1+avgG/avgL));
+}
+
+function analyze() {
+  if(candles.length<25)return;
+  const closes=candles.map(c=>c.close);
+  const e9=ema(closes,9),e21=ema(closes,21);
+  const rsi=calculateRSI(closes);
+  const last=candles[candles.length-1];
+  const recent=candles.slice(-50);
+  const support=Math.min(...recent.map(c=>c.low));
+  const resistance=Math.max(...recent.map(c=>c.high));
+  const bullish=e9>e21 && last.close>e9;
+  const bearish=e9<e21 && last.close<e9;
+
+  $("trend").textContent=bullish?"BULLISH":bearish?"BEARISH":"SIDEWAYS";
+  $("trend").className=bullish?"green":bearish?"red":"";
+  $("ema").textContent=fmt(e9)+" / "+fmt(e21);
+  $("rsi").textContent=fmt(rsi);
+  $("support").textContent=fmt(support);
+  $("resistance").textContent=fmt(resistance);
+  $("candle").textContent=last.close>last.open?"BULLISH":last.close<last.open?"BEARISH":"DOJI";
+
+  let signal="WAIT",reason="EMA और candle confirmation का इंतजार करें।";
+  if(bullish && rsi>50 && rsi<70) {
+    signal="BUY BIAS";
+    reason="EMA 9, EMA 21 से ऊपर है और RSI momentum bullish है।";
+  } else if(bearish && rsi<50 && rsi>30) {
+    signal="SELL BIAS";
+    reason="EMA 9, EMA 21 से नीचे है और RSI momentum bearish है।";
+  } else {
+    reason="स्पष्ट trend confirmation नहीं है। जल्दबाजी में trade न करें।";
+  }
+  $("signal").textContent=signal;
+  $("signal").className="signal "+(signal.includes("BUY")?"green":signal.includes("SELL")?"red":"");
+  $("reason").textContent=reason;
+  $("decision").textContent=signal;
+  $("decision").className="signal "+(signal.includes("BUY")?"green":signal.includes("SELL")?"red":"");
+  $("decisionReason").textContent=reason+" यह केवल "+timeframe.toUpperCase()+" timeframe का technical signal है।";
+}
+
+async function loadCandles() {
+  if(busy)return;
+  busy=true;
+  $("chartStatus").textContent="Loading "+timeframe+" candles...";
+  try {
+    const d=await getJSON("/api/candles?interval="+timeframe);
+    candles=normalizeCandles(d);
+    if(!candles.length)throw Error("No candle data received");
+    if(candleSeries) {
+      candleSeries.setData(candles);
+      chart.timeScale().fitContent();
+    }
+    $("chartStatus").textContent=candles.length+" candles loaded • "+timeframe.toUpperCase();
+    $("tfLabel").textContent=timeframe.toUpperCase();
+    analyze();
+    $("status").textContent="Connected • Last update "+new Date().toLocaleTimeString();
+  } catch(e) {
+    $("chartStatus").textContent="Candle error: "+e.message;
+    $("status").textContent="Check API / server logs";
+  } finally {
+    busy=false;
+  }
+}
+
+document.querySelectorAll("[data-tf]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    timeframe=btn.dataset.tf;
+    document.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b===btn));
+    loadCandles();
+  });
+});
+
+$("refresh").addEventListener("click",async()=>{
+  await loadPrice();
+  await loadCandles();
+});
+
+initChart();
+loadPrice();
+loadCandles();
+setInterval(loadPrice,10000);
+setInterval(loadCandles,30000);
+</script>
+</body>
+</html>
