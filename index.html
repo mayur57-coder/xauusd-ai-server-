@@ -1,512 +1,357 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>FINVOX XAUUSD Dashboard</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
+:root{--bg:#080d16;--panel:#101827;--line:#243247;--text:#e8eef8;--muted:#91a0b5;--blue:#4da3ff;--green:#20c997;--red:#ff647c;--yellow:#f4c95d}
 *{box-sizing:border-box}
-body{margin:0;background:#090d14;color:#e8edf5;font-family:Arial,sans-serif}
-header{padding:16px;background:#101722;border-bottom:1px solid #263244;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.logo{font-size:21px;font-weight:800;letter-spacing:1px;color:#fff}
-.logo span{color:#28a5ff}
-.status{font-size:12px;color:#8fa0b7}
-main{padding:12px;max-width:1200px;margin:auto}
-.panel{background:#111a27;border:1px solid #263449;border-radius:12px;padding:14px;margin-bottom:12px}
-.pricebox{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.price{font-size:30px;font-weight:800;color:#fff}
-.muted{color:#8c9bb0;font-size:12px}
-.green{color:#21d69a}.red{color:#ff626e}.blue{color:#39aaff}.yellow{color:#f4c44e}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.session{padding:12px;border-radius:9px;background:#182333;border:1px solid #2a3b50}
-.session b{display:block;margin-bottom:6px}
-.session small{color:#9eacc0}
-#chart{height:390px;width:100%}
-.buttons{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-button{background:#1b2b40;color:#e8edf5;border:1px solid #354b66;border-radius:7px;padding:9px 13px;font-weight:700}
-button.active{background:#1478c8;border-color:#299eff}
-button:active{opacity:.7}
-.signal{font-size:23px;font-weight:800;margin:8px 0}
-.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.level{background:#182536;border-radius:8px;padding:10px;min-width:0}
-.level b{display:block;font-size:11px;color:#93a7bf;margin-bottom:7px}
-.level span{font-size:15px;font-weight:700;overflow-wrap:anywhere}
-.news{line-height:1.7}
-a{color:#42adff}
-.footer{font-size:11px;color:#7f8da1;line-height:1.6}
-@media(max-width:600px){
-.grid{grid-template-columns:1fr}
-.levels{grid-template-columns:repeat(2,1fr)}
-#chart{height:320px}
-.price{font-size:25px}
-}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#0b1220}
+.brand{font-size:20px;font-weight:800;letter-spacing:1px}.brand span{color:var(--blue)}
+.sub,.small{color:var(--muted);font-size:12px;margin-top:5px}
+.wrap{max-width:1500px;margin:auto;padding:12px;display:grid;gap:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grow{flex:1}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.value{font-size:22px;font-weight:750;margin-top:6px;font-variant-numeric:tabular-nums}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+button,select,input{background:#172338;color:var(--text);border:1px solid #30435d;border-radius:8px;padding:9px 12px;font-weight:650}
+button{cursor:pointer}button.active{background:#174b7e;border-color:var(--blue)}
+#chart{height:420px;width:100%}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.status,.tag{display:inline-block;padding:6px 9px;border-radius:7px;background:#172338;color:#b8c9df;font-size:11px;margin:3px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-right:5px}
+.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}
+.signal{font-size:26px;font-weight:850}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--yellow)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #202d40}
+.kv b{text-align:right;font-variant-numeric:tabular-nums}
+.note{background:#151f2e;border-left:3px solid var(--yellow);padding:10px;border-radius:7px;color:#c8d3e2;font-size:12px;line-height:1.5}
+a{color:#83bdff;text-decoration:none}
+#log{max-height:150px;overflow:auto;font-size:12px;color:var(--muted);line-height:1.7}
+@media(max-width:800px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:1fr 1fr}#chart{height:350px}}
+@media(max-width:460px){.wrap{padding:8px}.panel{padding:10px}.value{font-size:19px}#chart{height:310px}button,select{padding:8px;font-size:12px}}
 </style>
 </head>
 <body>
-
 <header>
- <div class="logo">FIN<span>VOX</span> XAUUSD</div>
- <div class="status" id="connection">CONNECTING...</div>
+ <div><div class="brand">FIN<span>VOX</span> XAUUSD</div><div class="sub">PRICE ACTION DASHBOARD · EDUCATIONAL TOOL</div></div>
+ <div class="row"><span class="status"><i class="dot" id="dot"></i><span id="connection">Connecting...</span></span><button id="refreshBtn">Refresh</button></div>
 </header>
 
-<main>
+<main class="wrap">
+ <section class="grid4">
+  <div class="panel"><div class="label">XAUUSD Mid Price</div><div class="value" id="price">--</div><div class="small" id="marketState">Waiting for feed</div></div>
+  <div class="panel"><div class="label">Bid / Ask</div><div class="value" id="bidask">-- / --</div><div class="small" id="spread">Spread: --</div></div>
+  <div class="panel"><div class="label">Today's High / Low</div><div class="value" id="dayrange">-- / --</div><div class="small">Provider data</div></div>
+  <div class="panel"><div class="label">Current Session</div><div class="value" id="sessionNow">--</div><div class="small" id="istClock">India time</div></div>
+ </section>
 
-<div class="panel pricebox">
- <div>
-  <div class="muted">XAUUSD LIVE PRICE</div>
-  <div class="price" id="price">Loading...</div>
-  <div class="muted" id="spread">Spread: --</div>
- </div>
- <div>
-  <div class="muted">LAST UPDATE</div>
-  <b id="updated">--</b>
-  <div class="muted">Refresh: 15 seconds</div>
- </div>
-</div>
-
-<div class="panel">
- <b>MARKET SESSIONS</b>
- <div class="grid" style="margin-top:10px">
-  <div class="session">
-   <b class="blue">● ASIA</b>
-   <small id="asia">Checking...</small>
+ <section class="panel">
+  <div class="chart-head"><b>Price Chart · XAUUSD</b>
+   <div class="row" id="tfButtons">
+    <button data-tf="1m">1M</button><button data-tf="5m" class="active">5M</button><button data-tf="15m">15M</button><button data-tf="1h">1H</button>
+   </div>
   </div>
-  <div class="session">
-   <b class="yellow">● LONDON</b>
-   <small id="london">Checking...</small>
+  <div id="chart"></div>
+  <div class="row">
+   <span class="tag" style="color:#8cc6ff">Asia · Blue</span>
+   <span class="tag" style="color:#ffe18a">London · Yellow</span>
+   <span class="tag" style="color:#85e6c4">New York · Green</span>
+   <span class="small">Chart available outside sessions too.</span>
   </div>
-  <div class="session">
-   <b class="green">● NEW YORK</b>
-   <small id="newyork">Checking...</small>
+ </section>
+
+ <section class="grid3">
+  <div class="panel"><div class="label">Rule-Based Setup</div><div class="signal wait" id="signal">WAIT</div><div class="small" id="signalReason">Waiting for candles...</div><div id="setupTags"></div></div>
+  <div class="panel"><div class="label">Trade Plan · If confirmed</div>
+   <div class="kv"><span>Entry</span><b id="entry">--</b></div>
+   <div class="kv"><span>Stop Loss</span><b id="sl">--</b></div>
+   <div class="kv"><span>Target 1</span><b id="tp1">--</b></div>
+   <div class="kv"><span>Target 2</span><b id="tp2">--</b></div>
+   <div class="kv"><span>Target 3</span><b id="tp3">--</b></div>
   </div>
- </div>
- <p class="muted">Session timings use Tokyo, London and New York local clocks. 30-minute boundary buffer is a no-trade period.</p>
-</div>
+  <div class="panel"><div class="label">Market Structure</div>
+   <div class="kv"><span>Support Zone</span><b id="support">--</b></div>
+   <div class="kv"><span>Resistance Zone</span><b id="resistance">--</b></div>
+   <div class="kv"><span>Liquidity Sweep</span><b id="sweep">--</b></div>
+   <div class="kv"><span>BOS</span><b id="bos">--</b></div>
+   <div class="kv"><span>1M Rejection</span><b id="reject">--</b></div>
+  </div>
+ </section>
 
-<div class="panel">
- <b>XAUUSD PRICE CHART</b>
- <div class="buttons">
-  <button class="tf active" data-tf="1m">1M</button>
-  <button class="tf" data-tf="5m">5M</button>
-  <button class="tf" data-tf="15m">15M</button>
-  <button class="tf" data-tf="1h">1H</button>
- </div>
- <div id="chart"></div>
- <div class="muted">Chart data is supplied by your server. It is not a broker execution chart.</div>
-</div>
+ <section class="panel">
+  <div class="row"><b>Trading Sessions</b><span class="grow"></span><span class="small">30-minute boundary buffer = NO TRADE</span></div>
+  <div id="sessions"></div>
+  <div class="note">Reference session hours only. London and New York clocks follow daylight saving time. Signals are blocked near session boundaries.</div>
+ </section>
 
-<div class="panel">
- <b>AI PRICE ACTION ANALYSIS</b>
- <div class="signal" id="signal">WAIT</div>
- <div class="muted" id="reason">Waiting for market data...</div>
- <div class="levels" style="margin-top:14px">
-  <div class="level"><b>ENTRY</b><span id="entry">--</span></div>
-  <div class="level"><b>STOP LOSS</b><span id="sl">--</span></div>
-  <div class="level"><b>TARGET 1</b><span id="tp1">--</span></div>
-  <div class="level"><b>TARGET 2</b><span id="tp2">--</span></div>
- </div>
- <div class="levels" style="margin-top:8px">
-  <div class="level"><b>TARGET 3</b><span id="tp3">--</span></div>
-  <div class="level"><b>SUPPORT ZONE</b><span id="support">--</span></div>
-  <div class="level"><b>RESISTANCE ZONE</b><span id="resistance">--</span></div>
-  <div class="level"><b>TIMEFRAME</b><span id="analysisTf">5M</span></div>
- </div>
- <div class="buttons">
-  <button id="copyBtn">COPY ANALYSIS</button>
- </div>
-</div>
+ <section class="grid3">
+  <div class="panel"><div class="label">Economic News · USD</div>
+   <b>Check high-impact events before trading</b>
+   <p class="small">Automatic live news feed is not connected. Check the calendar manually.</p>
+   <p><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Forex Factory Calendar ↗</a></p>
+   <p><a href="https://www.investing.com/economic-calendar/" target="_blank" rel="noopener">Investing.com Calendar ↗</a></p>
+  </div>
+  <div class="panel"><div class="label">Price Alert</div><div class="small">Alert when price reaches your level.</div>
+   <div class="row" style="margin-top:10px"><input id="alertPrice" type="number" step="0.01" placeholder="Enter price" style="width:55%;min-width:0"><select id="alertSide"><option value="above">Above</option><option value="below">Below</option></select></div>
+   <div class="row" style="margin-top:9px"><button id="setAlert">Set Alert</button><button id="clearAlert">Clear</button></div>
+   <div class="small" id="alertStatus">No active alert</div>
+  </div>
+  <div class="panel"><div class="label">Session & Signal Log</div><div id="log">Dashboard started. Waiting for data...</div></div>
+ </section>
 
-<div class="panel">
- <b>SETUP CHECKLIST</b>
- <p class="muted" id="sweep">Liquidity Sweep: Waiting</p>
- <p class="muted" id="bos">BOS / CHOCH: Waiting</p>
- <p class="muted" id="retest">FVG / OB Retest: Waiting</p>
- <p class="muted" id="rejection">1M Rejection: Waiting</p>
- <p class="muted" id="buffer">Session Buffer: Checking...</p>
-</div>
-
-<div class="panel">
- <b>DAILY ECONOMIC NEWS</b>
- <p class="news">High-impact USD news can cause sudden XAUUSD volatility. Check the economic calendar before considering any trade.</p>
- <p><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">OPEN FOREX FACTORY CALENDAR ↗</a></p>
- <p class="muted">Automatic news API is not connected. This dashboard cannot verify today's news or automatically block news events.</p>
-</div>
-
-<div class="panel">
- <b>SESSION HISTORY</b>
- <div id="history" class="muted">No analysis yet.</div>
-</div>
-
-<div class="panel">
- <b>SYSTEM STATUS</b>
- <p class="muted" id="system">Starting dashboard...</p>
- <button id="refreshBtn">REFRESH DATA</button>
-</div>
-
-<div class="panel footer">
- <b>RISK WARNING</b><br>
- This is an experimental rule-based market analysis tool, not a guaranteed AI prediction system. Signals are not backtested or verified for live trading. News is not automatically checked. Always verify price, spread, news, entry and stop loss yourself. No automatic broker orders are placed.
-</div>
-
+ <section class="note"><b>Risk warning:</b> Experimental rule-based analysis, not an AI prediction engine or broker. Signals can be wrong or delayed. No strategy is guaranteed. Verify prices, spreads and news independently. Backtest before live use.</section>
 </main>
+<footer class="small" style="text-align:center;padding:10px">FINVOX · XAUUSD · Data may be delayed or unavailable.</footer>
 
 <script>
-const $ = id => document.getElementById(id);
-let chart, candleSeries, currentTf="1m";
-let candlesByTf={};
-let analysisByTf={};
-let currentPrice=null;
-let currentAnalysis=null;
-let priceLines=[];
-let historyItems=[];
+(() => {
+"use strict";
+const $=id=>document.getElementById(id);
+const API="";
+let chart=null,series=null,currentTf="5m",candles=[],oneMin=[];
+let priceNow=null,activeAlert=null,alertFired=false,busy=false,lastSignal="";
+const fmt=v=>v===null||v===undefined||v===""||!Number.isFinite(Number(v))?"--":Number(v).toFixed(2);
 
-function fmt(n){
- return Number.isFinite(Number(n)) ? Number(n).toFixed(2) : "--";
+function log(msg){
+ const el=$("log"),line=document.createElement("div");
+ line.textContent=new Date().toLocaleTimeString("en-IN")+" · "+msg;
+ el.prepend(line);while(el.children.length>30)el.removeChild(el.lastChild);
 }
-
-async function getJSON(url){
- const r=await fetch(url,{cache:"no-store"});
- if(!r.ok) throw new Error("HTTP "+r.status);
- return await r.json();
+function connection(ok,msg){
+ $("connection").textContent=msg;
+ $("dot").className="dot "+(ok?"ok":"bad");
 }
-
-function findArray(obj){
- if(Array.isArray(obj)) return obj;
- if(!obj || typeof obj!=="object") return [];
- for(const k of ["bars","candles","data","result","prices"]){
-  if(Array.isArray(obj[k])) return obj[k];
- }
- for(const v of Object.values(obj)){
-  if(v && typeof v==="object"){
-   const a=findArray(v);
-   if(a.length) return a;
-  }
- }
- return [];
-}
-
-function normalizeCandles(raw){
- return findArray(raw).map(c=>{
-  const time=Number(c.time ?? c.timestamp ?? c.t);
-  return {
-   time:time>1000000000000?Math.floor(time/1000):time,
-   open:Number(c.open ?? c.o),
-   high:Number(c.high ?? c.h),
-   low:Number(c.low ?? c.l),
-   close:Number(c.close ?? c.c)
-  };
- }).filter(c=>
-  Number.isFinite(c.time)&&
-  Number.isFinite(c.open)&&
-  Number.isFinite(c.high)&&
-  Number.isFinite(c.low)&&
-  Number.isFinite(c.close)
- ).sort((a,b)=>a.time-b.time);
-}
-
-function getPriceValue(data){
- const candidates=[
-  data.mid,data.price,data.bid,data.ask,
-  data.close,data.last,data.rate
- ];
- for(const x of candidates){
-  const n=Number(x);
-  if(Number.isFinite(n)&&n>0)return n;
- }
+function pick(o,keys){
+ for(const k of keys)if(o&&o[k]!==undefined&&o[k]!==null&&o[k]!==""&&Number.isFinite(Number(o[k])))return Number(o[k]);
  return null;
 }
-
-function timezoneParts(zone){
- const parts=new Intl.DateTimeFormat("en-GB",{
-  timeZone:zone,hour:"2-digit",minute:"2-digit",
-  hourCycle:"h23"
- }).formatToParts(new Date());
- const h=Number(parts.find(x=>x.type==="hour").value);
- const m=Number(parts.find(x=>x.type==="minute").value);
- return h*60+m;
+function parsePrice(d){
+ const x=d?.data??d?.result??d;
+ return {mid:pick(x,["mid","price","last","close","bid"]),bid:pick(x,["bid"]),ask:pick(x,["ask"]),high:pick(x,["high","dayHigh"]),low:pick(x,["low","dayLow"]),spread:pick(x,["spread"])};
 }
-
-function sessionState(zone,start,end){
- const now=timezoneParts(zone);
- const open=start*60;
- const close=end*60;
- const active=now>=open&&now<close;
- const nearOpen=Math.abs(now-open)<=30;
- const nearClose=Math.abs(now-close)<=30;
- return {active,buffer:nearOpen||nearClose,now};
-}
-
-function updateSessions(){
- const sessions=[
-  ["asia","Asia/Tokyo",9,18],
-  ["london","Europe/London",8,17],
-  ["newyork","America/New_York",8,17]
- ];
- let anyBuffer=false;
- for(const [id,zone,start,end] of sessions){
-  const s=sessionState(zone,start,end);
-  $(id).textContent=s.buffer?"30-MIN BUFFER":s.active?"SESSION ACTIVE":"SESSION CLOSED";
-  if(s.buffer)anyBuffer=true;
+function parseTime(v){
+ if(typeof v==="string"&&!/^\d+(\.\d+)?$/.test(v)){
+  const t=Date.parse(v);return Number.isFinite(t)?Math.floor(t/1000):null;
  }
- $("buffer").textContent=anyBuffer?
-  "Session Buffer: ACTIVE — NO TRADE":
-  "Session Buffer: No boundary buffer currently";
- return anyBuffer;
+ const n=Number(v);
+ if(!Number.isFinite(n)||n<=0)return null;
+ return Math.floor(n>1e12?n/1000:n);
 }
-
+function parseBars(payload){
+ let arr=payload?.bars??payload?.data?.bars??payload?.candles??payload?.data??payload?.result??payload;
+ if(!Array.isArray(arr))return [];
+ return arr.map(b=>{
+  if(Array.isArray(b))return {time:parseTime(b[0]),open:Number(b[1]),high:Number(b[2]),low:Number(b[3]),close:Number(b[4])};
+  return {time:parseTime(b.time??b.timestamp??b.openTime??b.open_time??b.date),open:Number(b.open??b.Open??b.o),high:Number(b.high??b.High??b.h),low:Number(b.low??b.Low??b.l),close:Number(b.close??b.Close??b.c)};
+ }).filter(b=>b.time&&[b.open,b.high,b.low,b.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time).filter((b,i,a)=>i===0||b.time!==a[i-1].time);
+}
+async function fetchJSON(path){
+ const r=await fetch(API+path,{cache:"no-store"});
+ if(!r.ok)throw new Error(path+" HTTP "+r.status);
+ return r.json();
+}
 function initChart(){
+ if(!window.LightweightCharts){$("chart").textContent="Chart library failed to load. Check internet.";return;}
  chart=LightweightCharts.createChart($("chart"),{
-  width:$("chart").clientWidth,
-  height:$("chart").clientHeight,
-  layout:{
-   background:{color:"#111a27"},
-   textColor:"#aebbd0"
-  },
-  grid:{
-   vertLines:{color:"#1c2939"},
-   horzLines:{color:"#1c2939"}
-  },
-  rightPriceScale:{borderColor:"#34445a"},
-  timeScale:{borderColor:"#34445a",timeVisible:true,secondsVisible:false},
-  crosshair:{mode:0}
+  width:$("chart").clientWidth,height:$("chart").clientHeight,
+  layout:{background:{color:"#101827"},textColor:"#aab8ca"},
+  grid:{vertLines:{color:"#1c2a3d"},horzLines:{color:"#1c2a3d"}},
+  rightPriceScale:{borderColor:"#304158"},
+  timeScale:{borderColor:"#304158",timeVisible:true,secondsVisible:false}
  });
- candleSeries=chart.addCandlestickSeries({
-  upColor:"#16bd89",
-  downColor:"#ef5264",
-  borderUpColor:"#16bd89",
-  borderDownColor:"#ef5264",
-  wickUpColor:"#16bd89",
-  wickDownColor:"#ef5264"
- });
- window.addEventListener("resize",()=>{
-  if(chart)chart.applyOptions({width:$("chart").clientWidth});
- });
+ window.addEventListener("resize",()=>chart.applyOptions({width:$("chart").clientWidth,height:$("chart").clientHeight}));
 }
-
-function clearLines(){
- priceLines.forEach(line=>{
-  try{candleSeries.removePriceLine(line)}catch(e){}
- });
- priceLines=[];
-}
-
-function addLine(price,color,title){
- if(!Number.isFinite(price)||price<=0)return;
- priceLines.push(candleSeries.createPriceLine({
-  price,
-  color,
-  lineWidth:2,
-  lineStyle:2,
-  axisLabelVisible:true,
-  title
- }));
-}
-
-function analyze(data){
- if(data.length<30){
-  return {signal:"WAIT",reason:"Not enough candle data",support:null,resistance:null};
+function drawChart(data,a){
+ if(!chart||!data.length)return;
+ if(series)chart.removeSeries(series);
+ series=chart.addCandlestickSeries({upColor:"#20c997",downColor:"#ff647c",borderUpColor:"#20c997",borderDownColor:"#ff647c",wickUpColor:"#20c997",wickDownColor:"#ff647c"});
+ series.setData(data);
+ const line=(price,color,title)=>{
+  if(Number.isFinite(price))series.createPriceLine({price,color,lineWidth:1,lineStyle:2,axisLabelVisible:true,title});
+ };
+ line(a.support,"#4da3ff","Support Zone");
+ line(a.resistance,"#f4c95d","Resistance Zone");
+ if(a.side==="BUY"||a.side==="SELL"){
+  const e=a.last.close,d=Math.max(a.range*1.2,.8),buy=a.side==="BUY";
+  line(e,"#ffffff","Entry");
+  line(e+(buy?-d:d),"#ff647c","SL");
+  line(e+(buy?d:-d),"#20c997","TP1");
+  line(e+(buy?d*2:-d*2),"#20c997","TP2");
+  line(e+(buy?d*3:-d*3),"#20c997","TP3");
  }
-
- const last=data[data.length-1];
- const prev=data[data.length-2];
- const recent=data.slice(-20);
- const prior=data.slice(-25,-5);
-
- const support=Math.min(...recent.map(c=>c.low));
- const resistance=Math.max(...recent.map(c=>c.high));
- const priorLow=Math.min(...prior.map(c=>c.low));
- const priorHigh=Math.max(...prior.map(c=>c.high));
-
- const bullishSweep=last.low<priorLow && last.close>priorLow;
- const bearishSweep=last.high>priorHigh && last.close<priorHigh;
-
- const bullishBos=last.close>Math.max(...data.slice(-8,-1).map(c=>c.high));
- const bearishBos=last.close<Math.min(...data.slice(-8,-1).map(c=>c.low));
-
- const bullishFvg=data.length>=3 &&
-  data[data.length-3].high<last.low;
- const bearishFvg=data.length>=3 &&
-  data[data.length-3].low>last.high;
-
- const bullishCandle=last.close>last.open &&
-  last.close>prev.close;
- const bearishCandle=last.close<last.open &&
-  last.close<prev.close;
-
- let signal="WAIT";
- let reason="No complete price-action setup. Wait.";
-
- if(bullishSweep&&bullishBos&&bullishFvg&&bullishCandle){
-  signal="BUY";
-  reason="Bullish sweep + BOS + FVG condition detected. Verify manually.";
- }else if(bearishSweep&&bearishBos&&bearishFvg&&bearishCandle){
-  signal="SELL";
-  reason="Bearish sweep + BOS + FVG condition detected. Verify manually.";
- }else if(bullishSweep||bearishSweep){
-  reason="Liquidity sweep detected. Waiting for confirmation.";
- }else if(bullishBos||bearishBos){
-  reason="Structure break detected. Waiting for retest.";
+ chart.timeScale().fitContent();
+}
+function tzParts(tz){
+ const p=new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+ return {h:Number(p.find(x=>x.type==="hour").value),m:Number(p.find(x=>x.type==="minute").value)};
+}
+function session(name,tz,start,end,cls){
+ const p=tzParts(tz),mins=p.h*60+p.m,open=start*60,close=end*60;
+ const active=mins>=open&&mins<close;
+ const buffer=Math.abs(mins-open)<=30||Math.abs(mins-close)<=30;
+ return {name,cls,active,buffer,clock:String(p.h).padStart(2,"0")+":"+String(p.m).padStart(2,"0")};
+}
+function renderSessions(){
+ const ss=[
+  session("Asia","Asia/Tokyo",9,18,"asia"),
+  session("London","Europe/London",8,17,"london"),
+  session("New York","America/New_York",8,17,"ny")
+ ];
+ $("sessions").innerHTML=ss.map(s=>`<span class="tag" style="color:${s.cls==="asia"?"#8cc6ff":s.cls==="london"?"#ffe18a":"#85e6c4"}">${s.name}: ${s.clock} · ${s.active?"ACTIVE":"INACTIVE"}${s.buffer?" · BUFFER":""}</span>`).join("");
+ const active=ss.filter(s=>s.active).map(s=>s.name);
+ $("sessionNow").textContent=active.length?active.join(" + "):"Off session";
+ $("istClock").textContent="India: "+new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata"});
+ return ss;
+}
+function avgRange(data){
+ const a=data.slice(-14);
+ return a.length?a.reduce((s,b)=>s+b.high-b.low,0)/a.length:0;
+}
+function analyze(data,m1,ss){
+ if(data.length<30)return {side:"WAIT",reason:"Need at least 30 candles.",tags:[]};
+ const last=data[data.length-1],prev=data.slice(-21,-1),recent=data.slice(-8,-1);
+ const priorHigh=Math.max(...prev.map(x=>x.high)),priorLow=Math.min(...prev.map(x=>x.low));
+ const sweepDown=last.low<priorLow&&last.close>priorLow;
+ const sweepUp=last.high>priorHigh&&last.close<priorHigh;
+ const swingHigh=Math.max(...recent.map(x=>x.high)),swingLow=Math.min(...recent.map(x=>x.low));
+ const bosUp=last.close>swingHigh,bosDown=last.close<swingLow;
+ let bullFvg=false,bearFvg=false;
+ for(let i=Math.max(2,data.length-12);i<data.length-2;i++){
+  if(data[i].low>data[i-2].high&&last.low<=data[i].low&&last.close>=data[i-2].high)bullFvg=true;
+  if(data[i].high<data[i-2].low&&last.high>=data[i].high&&last.close<=data[i-2].low)bearFvg=true;
  }
-
+ const r=m1.length?m1[m1.length-1]:null;
+ const bullReject=!!r&&r.close>r.open&&(Math.min(r.open,r.close)-r.low)>(r.high-r.low)*.35;
+ const bearReject=!!r&&r.close<r.open&&(r.high-Math.max(r.open,r.close))>(r.high-r.low)*.35;
+ const tags=[];
+ if(sweepDown)tags.push("Liquidity sweep low");
+ if(sweepUp)tags.push("Liquidity sweep high");
+ if(bosUp)tags.push("Bullish BOS");
+ if(bosDown)tags.push("Bearish BOS");
+ if(bullFvg)tags.push("Bullish FVG retest");
+ if(bearFvg)tags.push("Bearish FVG retest");
+ if(bullReject)tags.push("1M bullish rejection");
+ if(bearReject)tags.push("1M bearish rejection");
+ const blocked=ss.some(s=>s.buffer);
+ let side="WAIT",reason="Conditions incomplete. Wait for sweep → BOS → FVG retest → 1M rejection.";
+ if(blocked)reason="Session boundary buffer active. No trade.";
+ else if(sweepDown&&bosUp&&bullFvg&&bullReject){side="BUY";reason="Bullish conditions detected. Verify manually.";}
+ else if(sweepUp&&bosDown&&bearFvg&&bearReject){side="SELL";reason="Bearish conditions detected. Verify manually.";}
+ else if((sweepDown&&bosUp)||(sweepUp&&bosDown))reason="GET READY: sweep and structure shift seen. Wait for confirmation.";
  return {
-  signal,reason,support,resistance,
-  entry:last.close,
-  candleHigh:last.high,
-  candleLow:last.low,
-  bullishSweep,bearishSweep,
-  bullishBos,bearishBos,
-  bullishFvg,bearishFvg,
-  bullishCandle,bearishCandle
+  side,reason,tags,
+  support:Math.min(...data.slice(-30).map(x=>x.low)),
+  resistance:Math.max(...data.slice(-30).map(x=>x.high)),
+  sweep:sweepDown?"Low swept":sweepUp?"High swept":"Not detected",
+  bos:bosUp?"Bullish":bosDown?"Bearish":"Not detected",
+  reject:bullReject?"Bullish":bearReject?"Bearish":"Not confirmed",
+  last,range:Math.max(avgRange(data),.5)
  };
 }
-
-function updateAnalysisUI(a){
- currentAnalysis=a;
- $("signal").textContent=a.signal||"WAIT";
- $("signal").className="signal "+(a.signal==="BUY"?"green":a.signal==="SELL"?"red":"yellow");
- $("reason").textContent=a.reason||"Waiting...";
+function updatePlan(a){
+ $("signal").textContent=a.side;
+ $("signal").className="signal "+(a.side==="BUY"?"buy":a.side==="SELL"?"sell":"wait");
+ $("signalReason").textContent=a.reason;
+ $("setupTags").innerHTML=(a.tags||[]).map(t=>`<span class="tag">${t}</span>`).join("");
  $("support").textContent=fmt(a.support);
  $("resistance").textContent=fmt(a.resistance);
- $("analysisTf").textContent=currentTf.toUpperCase();
-
- const isTrade=a.signal==="BUY"||a.signal==="SELL";
- const entry=isTrade?a.entry:null;
- let sl=null,tp1=null,tp2=null,tp3=null;
-
- if(isTrade){
-  const risk=Math.max(Math.abs(a.candleHigh-a.candleLow),0.5);
-  if(a.signal==="BUY"){
-   sl=entry-risk;
-   tp1=entry+risk;
-   tp2=entry+risk*2;
-   tp3=entry+risk*3;
-  }else{
-   sl=entry+risk;
-   tp1=entry-risk;
-   tp2=entry-risk*2;
-   tp3=entry-risk*3;
-  }
+ $("sweep").textContent=a.sweep||"--";
+ $("bos").textContent=a.bos||"--";
+ $("reject").textContent=a.reject||"--";
+ ["entry","sl","tp1","tp2","tp3"].forEach(id=>$(id).textContent="--");
+ if(a.side==="BUY"||a.side==="SELL"){
+  const e=a.last.close,d=Math.max(a.range*1.2,.8),buy=a.side==="BUY";
+  $("entry").textContent=fmt(e);
+  $("sl").textContent=fmt(e+(buy?-d:d));
+  $("tp1").textContent=fmt(e+(buy?d:-d));
+  $("tp2").textContent=fmt(e+(buy?d*2:-d*2));
+  $("tp3").textContent=fmt(e+(buy?d*3:-d*3));
  }
- $("entry").textContent=fmt(entry);
- $("sl").textContent=fmt(sl);
- $("tp1").textContent=fmt(tp1);
- $("tp2").textContent=fmt(tp2);
- $("tp3").textContent=fmt(tp3);
-
- $("sweep").textContent="Liquidity Sweep: "+
-  (a.bullishSweep?"Bullish":a.bearishSweep?"Bearish":"Not confirmed");
- $("bos").textContent="BOS / CHOCH: "+
-  (a.bullishBos?"Bullish BOS":a.bearishBos?"Bearish BOS":"Not confirmed");
- $("retest").textContent="FVG / OB Retest: "+
-  (a.bullishFvg?"Bullish FVG":a.bearishFvg?"Bearish FVG":"Not confirmed");
- $("rejection").textContent="1M Rejection: "+
-  (a.bullishCandle?"Bullish candle":a.bearishCandle?"Bearish candle":"Not confirmed");
-
- clearLines();
- if(isTrade){
-  addLine(entry,"#ffffff","ENTRY");
-  addLine(sl,"#ff5264","SL");
-  addLine(tp1,"#20d69b","TP1");
-  addLine(tp2,"#20d69b","TP2");
-  addLine(tp3,"#20d69b","TP3");
- }
- if(a.support)addLine(a.support,"#269bff","SUPPORT");
- if(a.resistance)addLine(a.resistance,"#f0bd45","RESISTANCE");
-
- historyItems.unshift(new Date().toLocaleTimeString()+" — "+currentTf.toUpperCase()+": "+a.signal);
- historyItems=historyItems.slice(0,8);
- $("history").innerHTML=historyItems.map(x=>"<div>"+x+"</div>").join("");
+ if(lastSignal!==a.side){log("Signal changed: "+a.side);lastSignal=a.side;}
 }
-
-async function loadCandles(tf){
- const raw=await getJSON("/api/candles?interval="+encodeURIComponent(tf));
- const data=normalizeCandles(raw);
- if(data.length<2)throw new Error("No candle data received");
- candlesByTf[tf]=data;
- return data;
-}
-
 async function refreshPrice(){
- const raw=await getJSON("/api/price");
- const price=getPriceValue(raw);
- if(price===null)throw new Error("Price field not found");
- currentPrice=price;
- $("price").textContent=fmt(price);
- const bid=Number(raw.bid),ask=Number(raw.ask);
- $("spread").textContent=Number.isFinite(bid)&&Number.isFinite(ask)?
-  "Bid: "+fmt(bid)+" | Ask: "+fmt(ask)+" | Spread: "+fmt(ask-bid):
-  "Live price received";
- $("updated").textContent=new Date().toLocaleTimeString();
+ try{
+  const d=await fetchJSON("/api/price"),p=parsePrice(d);
+  if(p.mid===null)throw new Error("Price field not found");
+  priceNow=p.mid;
+  $("price").textContent=fmt(p.mid);
+  $("bidask").textContent=fmt(p.bid)+" / "+fmt(p.ask);
+  $("spread").textContent="Spread: "+fmt(p.spread??(p.ask!==null&&p.bid!==null?p.ask-p.bid:null));
+  $("dayrange").textContent=fmt(p.high)+" / "+fmt(p.low);
+  $("marketState").textContent=(d.marketState||"Feed connected")+(d.stale?" · stale data":"");
+  connection(true,d.stale?"Connected · stale":"Live price connected");
+  checkAlert();
+ }catch(e){
+  connection(false,"Price feed error");
+  $("marketState").textContent=e.message;
+ }
 }
-
 async function refreshAll(){
+ if(busy)return;
+ busy=true;
  try{
-  $("connection").textContent="CONNECTING...";
-  await refreshPrice();
-  const data=await loadCandles(currentTf);
-  candleSeries.setData(data);
-  const a=analyze(data);
-  analysisByTf[currentTf]=a;
-  updateAnalysisUI(a);
-  $("connection").textContent="● SERVER CONNECTED";
-  $("connection").className="status green";
-  $("system").textContent="Price API: OK | Candle API: OK | Chart: OK";
+  const selected=await fetchJSON("/api/candles?interval="+currentTf);
+  const m1=currentTf==="1m"?selected:await fetchJSON("/api/candles?interval=1m");
+  candles=parseBars(selected);
+  oneMin=currentTf==="1m"?candles:parseBars(m1);
+  if(!candles.length)throw new Error("No valid candles received.");
+  const ss=renderSessions(),a=analyze(candles,oneMin,ss);
+  updatePlan(a);
+  drawChart(candles,a);
+  connection(true,"Connected · candles loaded");
  }catch(e){
-  $("connection").textContent="● CONNECTION ERROR";
-  $("connection").className="status red";
-  $("system").textContent="Error: "+e.message;
-  $("reason").textContent="Server data could not be loaded. Check Render service and API.";
- }
- updateSessions();
+  connection(false,"Data error");
+  $("signal").textContent="WAIT";
+  $("signalReason").textContent=e.message;
+  log("Refresh error: "+e.message);
+ }finally{busy=false;}
 }
-
-async function changeTimeframe(tf){
- currentTf=tf;
- document.querySelectorAll(".tf").forEach(b=>{
-  b.classList.toggle("active",b.dataset.tf===tf);
- });
- $("analysisTf").textContent=tf.toUpperCase();
- await refreshAll();
-}
-
-document.querySelectorAll(".tf").forEach(btn=>{
- btn.addEventListener("click",()=>changeTimeframe(btn.dataset.tf));
-});
-
-$("refreshBtn").addEventListener("click",refreshAll);
-
-$("copyBtn").addEventListener("click",async()=>{
- const a=currentAnalysis;
- const message=[
-  "FINVOX XAUUSD ANALYSIS",
-  "Timeframe: "+currentTf,
-  "Price: "+fmt(currentPrice),
-  "Signal: "+(a?.signal||"WAIT"),
-  "Reason: "+(a?.reason||"--"),
-  "Support Zone: "+fmt(a?.support),
-  "Resistance Zone: "+fmt(a?.resistance),
-  "Entry: "+$("entry").textContent,
-  "Stop Loss: "+$("sl").textContent,
-  "TP1: "+$("tp1").textContent,
-  "TP2: "+$("tp2").textContent,
-  "TP3: "+$("tp3").textContent,
-  "Manual news and risk verification required."
- ].join("\n");
- try{
-  await navigator.clipboard.writeText(message);
-  $("copyBtn").textContent="COPIED!";
-  setTimeout(()=>$("copyBtn").textContent="COPY ANALYSIS",1500);
- }catch(e){
-  $("reason").textContent="Copy not supported by this browser.";
+function checkAlert(){
+ if(!activeAlert||priceNow===null||alertFired)return;
+ const hit=activeAlert.side==="above"?priceNow>=activeAlert.price:priceNow<=activeAlert.price;
+ if(hit){
+  alertFired=true;
+  $("alertStatus").textContent="ALERT HIT at "+fmt(priceNow);
+  log("Price alert hit: "+fmt(priceNow));
+  if("Notification"in window&&Notification.permission==="granted"){
+   new Notification("FINVOX XAUUSD Alert",{body:"Price reached "+fmt(priceNow)});
+  }
+  alert("FINVOX XAUUSD price alert: "+fmt(priceNow));
  }
+}
+$("tfButtons").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-tf]");
+ if(!b)return;
+ currentTf=b.dataset.tf;
+ document.querySelectorAll("#tfButtons button").forEach(x=>x.classList.toggle("active",x===b));
+ refreshAll();
 });
-
+$("refreshBtn").addEventListener("click",()=>{refreshPrice();refreshAll();});
+$("setAlert").addEventListener("click",()=>{
+ const v=Number($("alertPrice").value);
+ if(!Number.isFinite(v)||v<=0){alert("Enter a valid price.");return;}
+ activeAlert={price:v,side:$("alertSide").value};
+ alertFired=false;
+ $("alertStatus").textContent="Alert set: "+activeAlert.side+" "+fmt(v);
+ log("Price alert set: "+fmt(v));
+ if("Notification"in window&&Notification.permission==="default")Notification.requestPermission();
+ checkAlert();
+});
+$("clearAlert").addEventListener("click",()=>{
+ activeAlert=null;alertFired=false;$("alertStatus").textContent="No active alert";log("Price alert cleared.");
+});
 initChart();
+refreshPrice();
 refreshAll();
 setInterval(refreshPrice,15000);
 setInterval(refreshAll,60000);
-setInterval(updateSessions,30000);
+setInterval(renderSessions,30000);
+})();
 </script>
 </body>
 </html>
