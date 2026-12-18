@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>XAUUSD Advanced AI Dashboard</title>
+<title>XAUUSD Advanced AI Trading Dashboard</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 
 <style>
@@ -16,13 +16,12 @@ main{padding:12px;max-width:1100px;margin:auto}
 .panel{background:#111925;border:1px solid #263449;border-radius:12px;padding:15px;margin-bottom:13px}
 .price{font-size:32px;font-weight:bold;margin:12px 0}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.stat,.item{background:#192435;padding:12px;border-radius:9px;min-width:0}
+.stat,.item,.tfcard{background:#192435;padding:12px;border-radius:9px;min-width:0}
 small{display:block;color:#91a0b5;margin-bottom:7px}
 b{overflow-wrap:anywhere}
 .buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 button{background:#1c293b;border:1px solid #34445c;color:white;border-radius:8px;padding:11px 13px;font-weight:bold}
 button.active{background:#2468d7}
-button:disabled{opacity:.5}
 #chart{height:330px;width:100%}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .signal{font-size:25px;font-weight:bold;margin:13px 0}
@@ -32,10 +31,7 @@ button:disabled{opacity:.5}
 h3{font-size:16px;margin:0 0 13px}
 .note{font-size:12px;color:#91a0b5;line-height:1.6}
 #alertBox{padding:12px;border-radius:8px;background:#192435;margin-top:10px}
-.tfcard{background:#192435;padding:12px;border-radius:9px}
-.tfcard strong{font-size:17px}
-.entry{font-size:21px;font-weight:bold}
-hr{border:0;border-top:1px solid #263449;margin:14px 0}
+.entry{font-size:19px;font-weight:bold}
 @media(max-width:500px){
 .stats{grid-template-columns:repeat(2,1fr)}
 #chart{height:290px}
@@ -72,24 +68,12 @@ main{padding:9px}
 <section class="panel">
 <h3>MULTI TIMEFRAME ANALYSIS</h3>
 <div class="grid">
-<div class="tfcard">
-<small>1 MINUTE</small>
-<strong id="tf1">Loading...</strong>
+<div class="tfcard"><small>1 MINUTE</small><strong id="tf1">Loading...</strong></div>
+<div class="tfcard"><small>5 MINUTE</small><strong id="tf5">Loading...</strong></div>
+<div class="tfcard"><small>15 MINUTE</small><strong id="tf15">Loading...</strong></div>
+<div class="tfcard"><small>1 HOUR</small><strong id="tf60">Loading...</strong></div>
 </div>
-<div class="tfcard">
-<small>5 MINUTE</small>
-<strong id="tf5">Loading...</strong>
-</div>
-<div class="tfcard">
-<small>15 MINUTE</small>
-<strong id="tf15">Loading...</strong>
-</div>
-<div class="tfcard">
-<small>1 HOUR</small>
-<strong id="tf60">Loading...</strong>
-</div>
-</div>
-<div class="note" id="mtfReason">Analyzing multiple timeframes...</div>
+<p class="note" id="mtfReason">Analyzing...</p>
 </section>
 
 <section class="panel">
@@ -108,8 +92,7 @@ main{padding:9px}
 <section class="panel">
 <h3>MARKET ANALYSIS</h3>
 <div class="muted">Technical market conditions</div>
-<div class="signal" id="signal">ANALYZING...</div>
-
+<div class="signal yellow" id="signal">ANALYZING...</div>
 <div class="grid">
 <div class="item"><small>MARKET TREND</small><b id="trend">--</b></div>
 <div class="item"><small>EMA 9 / EMA 21</small><b id="ema">--</b></div>
@@ -118,12 +101,12 @@ main{padding:9px}
 <div class="item"><small>SUPPORT</small><b id="support">--</b></div>
 <div class="item"><small>RESISTANCE</small><b id="resistance">--</b></div>
 </div>
-<p class="note" id="reason">Waiting for market data...</p>
+<p class="note" id="reason">Waiting for data...</p>
 </section>
 
 <section class="panel">
 <h3>TRADE SETUP</h3>
-<div class="signal" id="decision">WAIT</div>
+<div class="signal yellow" id="decision">WAIT</div>
 <div class="grid">
 <div class="item"><small>ENTRY ZONE</small><b class="entry" id="entry">--</b></div>
 <div class="item"><small>STOP LOSS</small><b id="sl">--</b></div>
@@ -132,20 +115,14 @@ main{padding:9px}
 <div class="item"><small>TAKE PROFIT 3</small><b class="green" id="tp3">--</b></div>
 <div class="item"><small>RISK / REWARD</small><b id="rr">--</b></div>
 </div>
-<p class="note" id="tradeReason">Waiting for trade confirmation...</p>
+<p class="note" id="tradeReason">Waiting for confirmation...</p>
 </section>
 
 <section class="panel">
 <h3>SUPPORT & RESISTANCE ZONES</h3>
 <div class="grid">
-<div class="item">
-<small>SUPPORT ZONE</small>
-<b id="supportZone">--</b>
-</div>
-<div class="item">
-<small>RESISTANCE ZONE</small>
-<b id="resistanceZone">--</b>
-</div>
+<div class="item"><small>SUPPORT ZONE</small><b id="supportZone">--</b></div>
+<div class="item"><small>RESISTANCE ZONE</small><b id="resistanceZone">--</b></div>
 </div>
 </section>
 
@@ -155,12 +132,12 @@ main{padding:9px}
 <div class="buttons">
 <button id="enableAlerts">Enable Browser Alerts</button>
 </div>
-<p class="note">Signal changes will appear here. Browser notifications require permission.</p>
+<p class="note">Browser notifications require permission.</p>
 </section>
 
 <section class="panel">
 <h3>CLAUDE AI ANALYSIS</h3>
-<p class="note">Copy current market data and paste it into Claude Free to get an additional analysis.</p>
+<p class="note">Copy market data and paste it into Claude Free.</p>
 <div class="buttons">
 <button id="copyAI">COPY MARKET ANALYSIS</button>
 <button id="openClaude">OPEN CLAUDE</button>
@@ -172,7 +149,7 @@ main{padding:9px}
 <h3>SYSTEM STATUS</h3>
 <div id="status">Connecting...</div>
 <p class="note">
-Automatic technical calculations. Signals are rule-based, not guaranteed predictions.
+Automatic technical calculations. Signals are not guaranteed predictions.
 Always check economic news and your broker's price before trading.
 </p>
 </section>
@@ -180,32 +157,35 @@ Always check economic news and your broker's price before trading.
 </main>
 
 <script>
-const API = location.origin;
-let timeframe = "5m";
-let chart, series;
-let candles = [];
-let priceNow = null;
-let market = {};
-let analyses = {};
-let lastSignal = "";
-let busy = false;
-let notificationEnabled = false;
+const API=location.origin;
 
-const $ = id => document.getElementById(id);
-const fmt = n => Number.isFinite(Number(n)) ? Number(n).toFixed(2) : "--";
+let timeframe="5m";
+let chart,series;
+let candles=[];
+let priceNow=null;
+let market={};
+let analyses={};
+let lastSignal="";
+let busy=false;
+let notificationEnabled=false;
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Number.isFinite(Number(n))?Number(n).toFixed(2):"--";
 
 async function getJSON(path){
- const r = await fetch(API+path,{cache:"no-store"});
- if(!r.ok) throw Error("API error "+r.status);
+ const r=await fetch(API+path,{cache:"no-store"});
+ if(!r.ok)throw Error("API error "+r.status);
  return r.json();
 }
 
 function findArray(obj,depth=0){
- if(depth>7 || obj==null)return null;
+ if(depth>7||obj==null)return null;
+
  if(Array.isArray(obj)){
-  if(obj.length && (Array.isArray(obj[0]) || typeof obj[0]==="object"))return obj;
+  if(obj.length&&(Array.isArray(obj[0])||typeof obj[0]==="object"))return obj;
   return null;
  }
+
  if(typeof obj==="object"){
   for(const k of ["bars","candles","data","result","prices","history","ohlc"]){
    if(obj[k]){
@@ -213,6 +193,7 @@ function findArray(obj,depth=0){
     if(a)return a;
    }
   }
+
   for(const v of Object.values(obj)){
    const a=findArray(v,depth+1);
    if(a)return a;
@@ -226,8 +207,10 @@ function normalize(raw){
  if(!arr)throw Error("Candle format not recognized");
 
  const out=[];
+
  for(const x of arr){
   let c;
+
   if(Array.isArray(x)){
    c={time:x[0],open:x[1],high:x[2],low:x[3],close:x[4]};
   }else{
@@ -239,9 +222,10 @@ function normalize(raw){
     close:x.close??x.c
    };
   }
-  let t=typeof c.time==="string" && isNaN(Number(c.time))
-    ? Math.floor(Date.parse(c.time)/1000)
-    : Number(c.time);
+
+  let t=typeof c.time==="string"&&!isNaN(Date.parse(c.time))
+   ?Math.floor(Date.parse(c.time)/1000)
+   :Number(c.time);
 
   if(t>1e12)t=Math.floor(t/1000);
 
@@ -253,27 +237,30 @@ function normalize(raw){
    close:Number(c.close)
   };
 
-  if(item.time>0 &&
-    [item.open,item.high,item.low,item.close].every(Number.isFinite)){
-    out.push(item);
+  if(item.time>0&&
+   [item.open,item.high,item.low,item.close].every(Number.isFinite)){
+   out.push(item);
   }
  }
 
  const unique=new Map();
  out.forEach(c=>unique.set(c.time,c));
+
  return [...unique.values()].sort((a,b)=>a.time-b.time);
 }
 
 function deepFind(obj,keys,depth=0){
- if(!obj || typeof obj!=="object" || depth>7)return undefined;
+ if(!obj||typeof obj!=="object"||depth>7)return undefined;
 
  for(const k of keys){
-  if(obj[k]!==undefined && obj[k]!==null && Number.isFinite(Number(obj[k])))
+  if(obj[k]!==undefined&&obj[k]!==null&&
+     Number.isFinite(Number(obj[k]))){
    return Number(obj[k]);
+  }
  }
 
  for(const v of Object.values(obj)){
-  if(v && typeof v==="object"){
+  if(v&&typeof v==="object"){
    const n=deepFind(v,keys,depth+1);
    if(n!==undefined)return n;
   }
@@ -282,83 +269,118 @@ function deepFind(obj,keys,depth=0){
 
 function ema(values,p){
  if(values.length<p)return null;
+
  const k=2/(p+1);
  let e=values.slice(0,p).reduce((a,b)=>a+b,0)/p;
- for(let i=p;i<values.length;i++)e=values[i]*k+e*(1-k);
+
+ for(let i=p;i<values.length;i++){
+  e=values[i]*k+e*(1-k);
+ }
+
  return e;
 }
 
 function rsi(values,p=14){
  if(values.length<=p)return null;
+
  let gain=0,loss=0;
+
  for(let i=1;i<=p;i++){
   const d=values[i]-values[i-1];
-  if(d>0)gain+=d;else loss-=d;
+  if(d>0)gain+=d;
+  else loss-=d;
  }
- let ag=gain/p,al=loss/p;
+
+ let ag=gain/p;
+ let al=loss/p;
+
  for(let i=p+1;i<values.length;i++){
   const d=values[i]-values[i-1];
+
   ag=(ag*(p-1)+Math.max(d,0))/p;
   al=(al*(p-1)+Math.max(-d,0))/p;
  }
+
  return al===0?100:100-100/(1+ag/al);
 }
 
 function atr(data,p=14){
  if(data.length<=p)return null;
+
  const tr=[];
+
  for(let i=1;i<data.length;i++){
-  const c=data[i],prev=data[i-1];
+  const c=data[i];
+  const prev=data[i-1];
+
   tr.push(Math.max(
    c.high-c.low,
    Math.abs(c.high-prev.close),
    Math.abs(c.low-prev.close)
   ));
  }
+
  let a=tr.slice(0,p).reduce((x,y)=>x+y,0)/p;
- for(let i=p;i<tr.length;i++)a=(a*(p-1)+tr[i])/p;
+
+ for(let i=p;i<tr.length;i++){
+  a=(a*(p-1)+tr[i])/p;
+ }
+
  return a;
 }
 
 function analyzeData(data){
  if(data.length<30)return null;
+
  const closes=data.map(c=>c.close);
+
  const e9=ema(closes,9);
  const e21=ema(closes,21);
  const rv=rsi(closes);
  const av=atr(data);
+
  const last=data[data.length-1];
  const recent=data.slice(-50);
+
  const support=Math.min(...recent.map(c=>c.low));
  const resistance=Math.max(...recent.map(c=>c.high));
 
  let trend="SIDEWAYS";
- if(e9>e21 && last.close>e9)trend="BULLISH";
- if(e9<e21 && last.close<e9)trend="BEARISH";
+
+ if(e9>e21&&last.close>e9)trend="BULLISH";
+ if(e9<e21&&last.close<e9)trend="BEARISH";
 
  return {
   trend,e9,e21,rsi:rv,atr:av,
-  support,resistance,last,
-  close:last.close
+  support,resistance,last,close:last.close
  };
 }
 
 async function loadPrice(){
  try{
   const d=await getJSON("/api/price");
+
   const bid=deepFind(d,["bid","Bid"]);
   const ask=deepFind(d,["ask","Ask"]);
   const p=deepFind(d,["mid","price","last","close","rate"]);
+
   priceNow=p??(bid!==undefined&&ask!==undefined?(bid+ask)/2:undefined);
+
   market={bid,ask,price:priceNow};
 
   $("price").textContent=fmt(priceNow);
   $("bid").textContent=fmt(bid);
   $("ask").textContent=fmt(ask);
-  $("spread").textContent=fmt(ask!==undefined&&bid!==undefined?ask-bid:undefined);
+  $("spread").textContent=fmt(
+   bid!==undefined&&ask!==undefined?ask-bid:undefined
+  );
+
   $("high").textContent=fmt(deepFind(d,["dayHigh","high"]));
   $("low").textContent=fmt(deepFind(d,["dayLow","low"]));
-  $("marketStatus").textContent="Market data received • "+new Date().toLocaleTimeString();
+
+  $("marketStatus").textContent=
+   "Market data received • "+new Date().toLocaleTimeString();
+
  }catch(e){
   $("marketStatus").textContent="Price error: "+e.message;
  }
@@ -366,123 +388,221 @@ async function loadPrice(){
 
 async function getAnalysis(tf){
  const data=normalize(await getJSON("/api/candles?interval="+tf));
- return {data,result:analyzeData(data)};
+
+ return {
+  data,
+  result:analyzeData(data)
+ };
 }
 
 function showTF(id,a){
  $(id).textContent=a?a.trend:"Insufficient data";
- $(id).className=a?(a.trend==="BULLISH"?"green":a.trend==="BEARISH"?"red":"yellow"):"";
+
+ $(id).className=a?
+  (a.trend==="BULLISH"?"green":
+   a.trend==="BEARISH"?"red":"yellow"):"";
 }
+
+/* MULTI TIMEFRAME SIGNAL */
 
 function makeSignal(){
  const a=analyses;
- const one=a["1m"],five=a["5m"],fifteen=a["15m"],hour=a["1h"];
+
+ const one=a["1m"];
+ const five=a["5m"];
+ const fifteen=a["15m"];
+ const hour=a["1h"];
 
  showTF("tf1",one);
  showTF("tf5",five);
  showTF("tf15",fifteen);
  showTF("tf60",hour);
 
- if(!one||!five||!fifteen||!hour){
-  $("mtfReason").textContent="Insufficient candle data for all timeframes.";
+ if(!one||!five||!fifteen||!hour||
+    !one.data||one.data.length<4){
+  $("mtfReason").textContent="Insufficient candle data.";
   return "WAIT";
  }
 
- const buy=fifteen.trend==="BULLISH" &&
-           five.trend==="BULLISH" &&
-           hour.trend==="BULLISH" &&
-           five.rsi>50 && five.rsi<70;
+ // Last completed 1M candle.
+ // This assumes the API includes the currently forming candle.
 
- const sell=fifteen.trend==="BEARISH" &&
-            five.trend==="BEARISH" &&
-            hour.trend==="BEARISH" &&
-            five.rsi<50 && five.rsi>30;
+ const d=one.data;
+ const trigger=d[d.length-2];
+ const previous=d[d.length-3];
+
+ const buyBias=
+  five.trend==="BULLISH"&&
+  fifteen.trend==="BULLISH"&&
+  hour.trend==="BULLISH"&&
+  five.rsi>50&&five.rsi<68;
+
+ const sellBias=
+  five.trend==="BEARISH"&&
+  fifteen.trend==="BEARISH"&&
+  hour.trend==="BEARISH"&&
+  five.rsi<50&&five.rsi>32;
+
+ const buyTrigger=
+  trigger.close>trigger.open&&
+  trigger.close>previous.high;
+
+ const sellTrigger=
+  trigger.close<trigger.open&&
+  trigger.close<previous.low;
 
  $("mtfReason").textContent=
- "1M: "+one.trend+" | 5M: "+five.trend+
- " | 15M: "+fifteen.trend+" | 1H: "+hour.trend;
+  "1M: "+one.result?.trend+" | "+
+  "5M: "+five.trend+" | "+
+  "15M: "+fifteen.trend+" | "+
+  "1H: "+hour.trend+
+  " • 1M breakout: "+
+  (buyTrigger?"Bullish":sellTrigger?"Bearish":"Not confirmed");
 
- if(buy)return "STRONG BUY";
- if(sell)return "STRONG SELL";
+ if(buyBias&&buyTrigger)return "BUY SETUP";
+ if(sellBias&&sellTrigger)return "SELL SETUP";
+
  return "WAIT";
 }
 
+/* ENTRY, SL AND TARGETS */
+
 function makeTrade(signal){
  const a=analyses["5m"];
- if(!a||!a.atr||!priceNow){
-  $("tradeReason").textContent="Waiting for valid price and ATR.";
+ const one=analyses["1m"];
+
+ if(!a||!a.atr||!one||!one.data||one.data.length<4){
+  $("tradeReason").textContent="Waiting for valid candle data and ATR.";
   return;
  }
 
- const p=priceNow;
- const distance=a.atr*1.5;
- const zone=a.atr*0.15;
+ const d=one.data;
+ const trigger=d[d.length-2];
 
- if(signal==="STRONG BUY"){
-  $("entry").textContent=fmt(p-zone)+" - "+fmt(p+zone);
-  $("sl").textContent=fmt(p-distance);
-  $("tp1").textContent=fmt(p+distance);
-  $("tp2").textContent=fmt(p+distance*2);
-  $("tp3").textContent=fmt(p+distance*3);
-  $("rr").textContent="1:1 / 1:2 / 1:3";
-  $("tradeReason").textContent="Bullish multi-timeframe confirmation. Wait for a valid pullback and candle confirmation.";
- }else if(signal==="STRONG SELL"){
-  $("entry").textContent=fmt(p-zone)+" - "+fmt(p+zone);
-  $("sl").textContent=fmt(p+distance);
-  $("tp1").textContent=fmt(p-distance);
-  $("tp2").textContent=fmt(p-distance*2);
-  $("tp3").textContent=fmt(p-distance*3);
-  $("rr").textContent="1:1 / 1:2 / 1:3";
-  $("tradeReason").textContent="Bearish multi-timeframe confirmation. Wait for a valid pullback and candle confirmation.";
- }else{
-  ["entry","sl","tp1","tp2","tp3","rr"].forEach(id=>$(id).textContent="--");
-  $("tradeReason").textContent="No confirmed setup. Do not force an entry. Wait for all timeframe conditions.";
+ const bullish=signal==="BUY SETUP";
+ const bearish=signal==="SELL SETUP";
+
+ if(!bullish&&!bearish){
+  ["entry","sl","tp1","tp2","tp3","rr"].forEach(id=>{
+   $(id).textContent="--";
+  });
+
+  $("tradeReason").textContent=
+   "No confirmed setup. Wait for 1M breakout with 5M, 15M and 1H trend alignment.";
+
+  return;
  }
+
+ const buffer=a.atr*0.08;
+
+ let entryLow,entryHigh;
+
+ if(bullish){
+  entryLow=trigger.close-buffer;
+  entryHigh=trigger.close;
+ }else{
+  entryLow=trigger.close;
+  entryHigh=trigger.close+buffer;
+ }
+
+ const entry=(entryLow+entryHigh)/2;
+
+ const structuralRisk=bullish?
+  entry-trigger.low:
+  trigger.high-entry;
+
+ const risk=Math.max(structuralRisk,a.atr*0.8);
+
+ if(!Number.isFinite(risk)||risk<=0||risk>a.atr*2){
+  ["entry","sl","tp1","tp2","tp3","rr"].forEach(id=>{
+   $(id).textContent="--";
+  });
+
+  $("decision").textContent="WAIT";
+  $("signal").textContent="WAIT";
+
+  $("tradeReason").textContent=
+   "Risk is too large or invalid. Skip this setup.";
+
+  return;
+ }
+
+ const stop=bullish?entry-risk:entry+risk;
+
+ $("entry").textContent=fmt(entryLow)+" - "+fmt(entryHigh);
+ $("sl").textContent=fmt(stop);
+
+ $("tp1").textContent=fmt(bullish?entry+risk:entry-risk);
+ $("tp2").textContent=fmt(bullish?entry+risk*2:entry-risk*2);
+ $("tp3").textContent=fmt(bullish?entry+risk*3:entry-risk*3);
+
+ $("rr").textContent="1:1 / 1:2 / 1:3";
+
+ $("tradeReason").textContent=
+  (bullish?"BUY":"SELL")+
+  " setup confirmed by aligned higher timeframes and completed 1M breakout. "+
+  "Wait for a retest of the entry zone. Do not enter blindly at market. "+
+  "Check spread and broker price.";
 }
 
 function updateAlert(signal){
- if(signal!==lastSignal && lastSignal!==""){
+ if(signal!==lastSignal&&lastSignal!==""){
   const message="XAUUSD signal changed: "+lastSignal+" → "+signal;
-  $("alertBox").textContent=message+" • "+new Date().toLocaleTimeString();
 
-  if(notificationEnabled && "Notification" in window &&
+  $("alertBox").textContent=
+   message+" • "+new Date().toLocaleTimeString();
+
+  if(notificationEnabled&&"Notification" in window&&
      Notification.permission==="granted"){
    new Notification("XAUUSD Alert",{body:message});
   }
  }
+
  lastSignal=signal;
 }
 
 function updateAnalysis(){
  const a=analyses["5m"];
+
  if(!a){
   $("signal").textContent="WAIT";
   return;
  }
 
  const signal=makeSignal();
+
  $("signal").textContent=signal;
  $("signal").className="signal "+
-  (signal.includes("BUY")?"green":signal.includes("SELL")?"red":"yellow");
+  (signal.includes("BUY")?"green":
+   signal.includes("SELL")?"red":"yellow");
 
  $("decision").textContent=signal;
  $("decision").className="signal "+
-  (signal.includes("BUY")?"green":signal.includes("SELL")?"red":"yellow");
+  (signal.includes("BUY")?"green":
+   signal.includes("SELL")?"red":"yellow");
 
  $("trend").textContent=a.trend;
- $("trend").className=a.trend==="BULLISH"?"green":
+ $("trend").className=
+  a.trend==="BULLISH"?"green":
   a.trend==="BEARISH"?"red":"yellow";
 
  $("ema").textContent=fmt(a.e9)+" / "+fmt(a.e21);
  $("rsi").textContent=fmt(a.rsi);
  $("atr").textContent=fmt(a.atr);
+
  $("support").textContent=fmt(a.support);
  $("resistance").textContent=fmt(a.resistance);
- $("supportZone").textContent=fmt(a.support-a.atr*.15)+" - "+fmt(a.support+a.atr*.15);
- $("resistanceZone").textContent=fmt(a.resistance-a.atr*.15)+" - "+fmt(a.resistance+a.atr*.15);
+
+ $("supportZone").textContent=
+  fmt(a.support-a.atr*.15)+" - "+
+  fmt(a.support+a.atr*.15);
+
+ $("resistanceZone").textContent=
+  fmt(a.resistance-a.atr*.15)+" - "+
+  fmt(a.resistance+a.atr*.15);
 
  $("reason").textContent=
- "5M EMA and RSI analysis. Confirmation is checked against 15M and 1H trend.";
+  "5M EMA, RSI and ATR analysis. Trend confirmation is checked against 15M and 1H.";
 
  makeTrade(signal);
  updateAlert(signal);
@@ -491,34 +611,66 @@ function updateAnalysis(){
 async function loadAllAnalysis(){
  try{
   const tfs=["1m","5m","15m","1h"];
+
   const results=await Promise.all(tfs.map(getAnalysis));
-  tfs.forEach((tf,i)=>analyses[tf]=results[i].result);
+
+  // Keep candle arrays for 1M breakout detection.
+  tfs.forEach((tf,i)=>{
+   analyses[tf]={
+    ...results[i].result,
+    data:results[i].data
+   };
+  });
+
   updateAnalysis();
-  $("status").textContent="All timeframes updated • "+new Date().toLocaleTimeString();
+
+  $("status").textContent=
+   "All timeframes updated • "+new Date().toLocaleTimeString();
+
  }catch(e){
   $("status").textContent="Analysis error: "+e.message;
  }
 }
+
+/* CHART */
 
 function initChart(){
  if(!window.LightweightCharts){
   $("chartStatus").textContent="Chart library failed to load.";
   return;
  }
+
  chart=LightweightCharts.createChart($("chart"),{
   width:$("chart").clientWidth,
   height:$("chart").clientHeight,
-  layout:{background:{color:"#111925"},textColor:"#aab8ca"},
-  grid:{vertLines:{color:"#202d40"},horzLines:{color:"#202d40"}},
+
+  layout:{
+   background:{color:"#111925"},
+   textColor:"#aab8ca"
+  },
+
+  grid:{
+   vertLines:{color:"#202d40"},
+   horzLines:{color:"#202d40"}
+  },
+
   rightPriceScale:{borderColor:"#34445c"},
-  timeScale:{borderColor:"#34445c",timeVisible:true},
+  timeScale:{
+   borderColor:"#34445c",
+   timeVisible:true
+  },
   crosshair:{mode:1}
  });
+
  series=chart.addCandlestickSeries({
-  upColor:"#19c995",downColor:"#ff596e",
-  borderUpColor:"#19c995",borderDownColor:"#ff596e",
-  wickUpColor:"#19c995",wickDownColor:"#ff596e"
+  upColor:"#19c995",
+  downColor:"#ff596e",
+  borderUpColor:"#19c995",
+  borderDownColor:"#ff596e",
+  wickUpColor:"#19c995",
+  wickDownColor:"#ff596e"
  });
+
  if(window.ResizeObserver){
   new ResizeObserver(()=>{
    chart.applyOptions({
@@ -531,52 +683,82 @@ function initChart(){
 
 async function loadCandles(){
  if(busy)return;
+
  busy=true;
- $("chartStatus").textContent="Loading "+timeframe+" candles...";
+
+ $("chartStatus").textContent=
+  "Loading "+timeframe+" candles...";
+
  try{
-  candles=normalize(await getJSON("/api/candles?interval="+timeframe));
+  candles=normalize(
+   await getJSON("/api/candles?interval="+timeframe)
+  );
+
   if(!candles.length)throw Error("No candles received");
+
   if(series){
    series.setData(candles);
    chart.timeScale().fitContent();
   }
-  $("chartStatus").textContent=candles.length+" candles loaded • "+timeframe.toUpperCase();
+
+  $("chartStatus").textContent=
+   candles.length+" candles loaded • "+timeframe.toUpperCase();
+
  }catch(e){
   $("chartStatus").textContent="Chart error: "+e.message;
+
  }finally{
   busy=false;
  }
 }
 
+/* TIMEFRAME BUTTONS */
+
 document.querySelectorAll("[data-tf]").forEach(btn=>{
  btn.addEventListener("click",()=>{
   timeframe=btn.dataset.tf;
-  document.querySelectorAll("[data-tf]").forEach(b=>b.classList.toggle("active",b===btn));
+
+  document.querySelectorAll("[data-tf]").forEach(b=>{
+   b.classList.toggle("active",b===btn);
+  });
+
   loadCandles();
  });
 });
 
 $("refresh").onclick=async()=>{
- await Promise.all([loadPrice(),loadCandles(),loadAllAnalysis()]);
+ await Promise.all([
+  loadPrice(),
+  loadCandles(),
+  loadAllAnalysis()
+ ]);
 };
+
+/* BROWSER ALERTS */
 
 $("enableAlerts").onclick=async()=>{
  if(!("Notification" in window)){
-  $("alertBox").textContent="Browser notifications are not supported.";
+  $("alertBox").textContent="Browser notifications not supported.";
   return;
  }
+
  const permission=await Notification.requestPermission();
+
  notificationEnabled=permission==="granted";
+
  $("alertBox").textContent=notificationEnabled?
-  "Browser alerts enabled.":"Notification permission not granted.";
+  "Browser alerts enabled.":
+  "Notification permission not granted.";
 };
+
+/* CLAUDE AI */
 
 function buildClaudeText(){
  const lines=[
   "Analyze this XAUUSD market data.",
   "Give educational technical analysis, not guaranteed predictions.",
   "Check all timeframes and explain trend alignment.",
-  "Identify possible entry, invalidation, SL and TP only if conditions are confirmed.",
+  "Identify entry, invalidation, SL and TP only if conditions are confirmed.",
   "If conditions are unclear, say WAIT.",
   "",
   "LIVE PRICE: "+fmt(priceNow),
@@ -586,6 +768,7 @@ function buildClaudeText(){
 
  for(const tf of ["1m","5m","15m","1h"]){
   const a=analyses[tf];
+
   if(a){
    lines.push(
     tf+" TREND: "+a.trend+
@@ -600,12 +783,11 @@ function buildClaudeText(){
  }
 
  lines.push("DASHBOARD SIGNAL: "+$("decision").textContent);
- lines.push("TRADE SETUP: "+$("entry").textContent);
+ lines.push("ENTRY: "+$("entry").textContent);
  lines.push("STOP LOSS: "+$("sl").textContent);
  lines.push("TP1: "+$("tp1").textContent);
  lines.push("TP2: "+$("tp2").textContent);
  lines.push("TP3: "+$("tp3").textContent);
- lines.push("Please independently assess the setup and explain risks.");
 
  return lines.join("\n");
 }
@@ -613,9 +795,12 @@ function buildClaudeText(){
 $("copyAI").onclick=async()=>{
  try{
   await navigator.clipboard.writeText(buildClaudeText());
-  $("copyStatus").textContent="Market analysis copied. Now paste it into Claude.";
+
+  $("copyStatus").textContent=
+   "Market analysis copied. Paste it into Claude.";
+
  }catch(e){
-  $("copyStatus").textContent="Copy failed. Try using Chrome's clipboard permission.";
+  $("copyStatus").textContent="Copy failed. Check clipboard permission.";
  }
 };
 
@@ -623,9 +808,16 @@ $("openClaude").onclick=()=>{
  window.open("https://claude.ai/new","_blank");
 };
 
+/* START DASHBOARD */
+
 async function start(){
  initChart();
- await Promise.all([loadPrice(),loadCandles(),loadAllAnalysis()]);
+
+ await Promise.all([
+  loadPrice(),
+  loadCandles(),
+  loadAllAnalysis()
+ ]);
 }
 
 start();
@@ -633,7 +825,7 @@ start();
 setInterval(loadPrice,10000);
 setInterval(loadCandles,30000);
 setInterval(loadAllAnalysis,60000);
+
 </script>
 
-</body>
-</html>
+</body
